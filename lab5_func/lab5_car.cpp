@@ -7,7 +7,6 @@ float calc_sum(float distance, float consumption, float price) { // функци
     return (distance / 100.0f) * consumption * price; // "возврат" по формуле
 }
 int main() {
-
     setlocale(LC_ALL, "RUS"); // для кириллицы в консоли
     float distance, consumption, price; // init переменные
     cout << "Предполагаемое расстояние - ";
