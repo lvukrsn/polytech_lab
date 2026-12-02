@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="../lab8_yavnoe/lab8_yavnoe.vcxproj" Id="163388fc-1c6c-4883-88f7-76876fdae3cc" />
+  <Project Path="lab8.vcxproj" Id="1b315861-e4a1-45dd-82d2-182421a13110" />
+</Solution>
