@@ -18,7 +18,6 @@ double telo::CalcRange() const
 double telo::CalcMaxHeight() const
 {
     double rad = ToRadians();
-
     return speed * speed * sin(rad) * sin(rad)
         / (2 * gravity);
 }
