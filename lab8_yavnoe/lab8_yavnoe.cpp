@@ -4,10 +4,7 @@
 #include <Windows.h>
 
 using namespace std;
-
-// Тип указателя на математическую функцию
 using MathFunction = double(*)(double);
-
 int main()
 {
     setlocale(LC_ALL, "Russian");
