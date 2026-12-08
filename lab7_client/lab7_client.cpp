@@ -1,57 +1,91 @@
-﻿
-#include <iostream>
+﻿#define _WINSOCK_DEPRECATED_NO_WARNINGS
+#pragma comment (lib, "ws2_32.lib")
+
+// Пример простого TCP-клиента
+#include <stdio.h>
+#include <string.h>
 #include <winsock2.h>
-#include <ws2tcpip.h>
-#pragma comment(lib, "Ws2_32.lib")
-using namespace std;
+#include <windows.h>
+#include <locale>
+
 #define PORT 10000
+#define SERVERADDR "127.0.0.1"
 int main()
 {
-    setlocale(LC_ALL, "RUS");
-    WSADATA wsaData;
-    WSAStartup(MAKEWORD(2, 2), &wsaData);
-    SOCKET clientSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (clientSocket == INVALID_SOCKET)
-    {
-        cout << "не получилось создать сокет ";
-        WSACleanup();
-        return 1;
-    }
-    sockaddr_in serverAddress = {};
-    serverAddress.sin_family = AF_INET;
-    serverAddress.sin_port = htons(PORT);
-    InetPtonA(AF_INET, "127.0.0.1", &serverAddress.sin_addr);
-    cout << "подключаюсь к серверу " << endl;
-    if (connect(clientSocket, (sockaddr*)&serverAddress, sizeof(serverAddress)) == SOCKET_ERROR)
-    {
-        cout << "ошибка подключения к серверу ";
-        closesocket(clientSocket);
-        WSACleanup();
-        return 1;
-    }
-    cout << "подключение установлено " << endl;
-    char symbol;
-    cout << "введите букву или цифру - ";
-    cin >> symbol;
-    if (send(clientSocket, &symbol, 1, 0) == SOCKET_ERROR)
-    {
-        cout << "ошибка отправки ";
-        closesocket(clientSocket);
-        WSACleanup();
-        return 1;
-    }
-    char buffer[100] = {};
-    int result = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
-    if (result > 0)
-    {
-        buffer[result] = '\0';
-        cout << "сервер ответил " << buffer << endl;
-    }
+  setlocale(LC_ALL, "RUS");
+
+  WSAData wsaData;
+  char buff[1024];
+  printf("Клиент из стартед!\n");
+  // Шаг 1 - инициализация библиотеки Winsock
+  if (WSAStartup(MAKEWORD(2,2), (WSADATA *)&wsaData))
+  {
+    printf("WSAStart ошибка %i\n", WSAGetLastError());
+    return -1;
+  }
+  // Шаг 2 - создание сокета
+  SOCKET my_sock;
+  my_sock = socket(AF_INET, SOCK_STREAM, 0);
+  if (my_sock<0)
+  {
+    printf("Socket() ошибка %i\n", WSAGetLastError());
+    return -1;
+  }
+  // Шаг 3 - установка соединения
+  // заполнение структуры sockaddr_in – указание адреса и порта сервера
+  sockaddr_in dest_addr;
+  dest_addr.sin_family = AF_INET;
+  dest_addr.sin_port = htons(PORT);
+  HOSTENT *hst;
+  // преобразование IP адреса из символьного в сетевой формат
+  if (inet_addr(SERVERADDR) != INADDR_NONE)
+    dest_addr.sin_addr.s_addr = inet_addr(SERVERADDR);
+  else
+    // попытка получить IP адрес по доменному имени сервера
+    if (hst = gethostbyname(SERVERADDR))
+      // hst->h_addr_list содержит не массив адресов,
+      // а массив указателей на адреса
+      ((unsigned long *)&dest_addr.sin_addr)[0] =
+      ((unsigned long **)hst->h_addr_list)[0][0];
     else
     {
-        cout << "не получилось принять ответ ";
+      printf("Инвалид адрес %s\n", SERVERADDR);
+      closesocket(my_sock);
+      WSACleanup();
+      return -1;
     }
-    closesocket(clientSocket);
-    WSACleanup();
-    return 0;
+    // адрес сервера получен – пытаемся установить соединение
+    if (connect(my_sock, (sockaddr *)&dest_addr, sizeof(dest_addr)))
+    {
+      printf("Коннект эррор %i\n", WSAGetLastError());
+      return -1;
+    }
+  printf("Соединение с %s успешно установлено\n\
+         Наберите quit для завершения\n\n", SERVERADDR);
+  // Шаг 4 - чтение и передача сообщений
+  int nsize;
+  while ((nsize = recv(my_sock, &buff[0], sizeof(buff) - 1, 0)) != SOCKET_ERROR)
+  {
+    // ставим завершающий ноль в конце строки
+    buff[nsize] = 0;
+    // выводим на экран
+    printf("S=>C:%s", buff);
+    // читаем пользовательский ввод с клавиатуры
+    printf("S<=C:"); fgets(&buff[0], sizeof(buff) - 1, stdin);
+    // проверка на "quit"
+    if (!strcmp(&buff[0], "quit\n"))
+    {
+      // Корректный выход
+      printf("Экзит...");
+      closesocket(my_sock);
+      WSACleanup();
+      return 0;
+    }
+    // передаем строку клиента серверу
+    send(my_sock, &buff[0], nsize, 0);
+  }
+  printf("Recv error %d\n", WSAGetLastError());
+  closesocket(my_sock);
+  WSACleanup();
+  return -1;
 }

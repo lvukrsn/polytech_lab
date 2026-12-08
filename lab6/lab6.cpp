@@ -8,7 +8,7 @@ int main()
     ifstream fin("data.dat");
     if (!fin.is_open())
     {
-        cout << "не получилось открыть файл";
+        cout << "не получилось открыть фалй";
         return 1;
     }
     for (int i = 0; i < 10; i++)
@@ -27,9 +27,10 @@ int main()
     cout << "мсходная матрица:\n\n";
     for (int i = 0; i < 10; i++)
     {
+        cout << "Первая строка: ";
         for (int j = 0; j < 10; j++)
         {
-            cout << a[i][j] << "\t";
+            cout <<"a"<<i<<""<<j<<": "<<a[i][j] << "->" << " ";
         }
         cout << endl;
     }
@@ -71,6 +72,24 @@ int main()
         fout << endl;
     }
     fout.close();
+    ofstream fout_bin("result_bin.res",ios::binary);
+    if (!fout_bin.is_open())
+    {
+        cout << "не получилось создать result.res";
+        return 1;
+    }
+    for (int i = 0; i < 10; i++)
+    {
+        fout << "*";
+        for (int j = 0; j < 10; j++)
+        {
+            fout << a[i][j];
+
+            if (j < 9)
+                fout << "!";
+        }
+        fout << endl;
+    }
     cout << "\nитоговая матрица:\n\n";
     for (int i = 0; i < 10; i++)
     {
@@ -81,5 +100,6 @@ int main()
         cout << endl;
     }
     cout << "\nфайл сохранен result.res";
+    system("pause");
     return 0;
 }
