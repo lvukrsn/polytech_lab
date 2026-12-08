@@ -1,121 +1,137 @@
 ﻿#define _WINSOCK_DEPRECATED_NO_WARNINGS
-
 #include <iostream>
+#include <cstdio>
+#include <cstring>
 #include <locale>
+#include <new>
 #include <winsock2.h>
+#include <windows.h>
 #pragma comment(lib, "Ws2_32.lib")
 using namespace std;
-#define SERVERADDR "127.0.0.1"
 #define PORT 10000
-#define PRINTNUSERS if (users) printf("%i пользователей on-line\n",users);else printf("No User on line\n");
 DWORD WINAPI ClientProc(LPVOID clientSocket);
-int users = 0;
+volatile LONG users = 0;
 int main()
 {
     setlocale(LC_ALL, "RUS");
     WSADATA wsaData;
-    printf("server starting...\n");
+    printf("сервер запускается\n");
     if (WSAStartup(MAKEWORD(2, 2), &wsaData))
     {
-        printf("Error WSAStartup %i\n", WSAGetLastError());
+        printf("Ошибка WSAStartup: %d\n", WSAGetLastError());
         return -1;
     }
-    SOCKET mysocket;
-    mysocket = socket(AF_INET, SOCK_STREAM, 0);
-    if ((mysocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0)
+    SOCKET mysocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (mysocket == INVALID_SOCKET)
     {
-        // Ошибка!
-        printf("Error socket %i\n", WSAGetLastError());
-        WSACleanup(); // Деиницилизация библиотеки Winsock
+        printf("Ошибка socket: %d\n", WSAGetLastError());
+        WSACleanup();
         return -1;
     }
     sockaddr_in local_addr = {};
     local_addr.sin_family = AF_INET;
     local_addr.sin_port = htons(PORT);
-    local_addr.sin_addr.s_addr = 0;
-    if (bind(mysocket, (sockaddr*)&local_addr, sizeof(local_addr)))
+    local_addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(mysocket, (sockaddr*)&local_addr, sizeof(local_addr)) == SOCKET_ERROR)
     {
-        // Ошибка
-        printf("Error bind %d\n", WSAGetLastError());
-        closesocket(mysocket); // закрываем сокет!
-        WSACleanup();
-        return -1;
-    }
-    if (listen(mysocket, 0x100))
-    {
-        // Ошибка
-        printf("Error listen %d\n", WSAGetLastError());
+        printf("ошибка bind - \n", WSAGetLastError());
         closesocket(mysocket);
         WSACleanup();
         return -1;
     }
-    cout << "сервер запущен, жду клиента " << endl;
-    SOCKET clientSocket;
-    sockaddr_in client_addr;
-    int client_addr_size = sizeof(client_addr);
-    while ((clientSocket = accept(mysocket, (sockaddr*)&client_addr, &client_addr_size)))
+    if (listen(mysocket, SOMAXCONN) == SOCKET_ERROR)
     {
-        users++;
-        HOSTENT* hst;
-        hst = gethostbyaddr((char *)&client_addr.sin_addr.s_addr, 4, AF_INET);
-        printf("+%s [%s] на связи!\n",
-            (hst) ? hst->h_name : "", inet_ntoa(client_addr.sin_addr));
-        PRINTNUSERS
-            DWORD thID;
-        CreateThread(NULL, NULL, ClientProc, &clientSocket, NULL, &thID);
+        printf("ошибка listen: \n", WSAGetLastError());
+        closesocket(mysocket);
+        WSACleanup();
+        return -1;
     }
-
-    cout << "клиент подключен " << endl;
-    char symbol;
-    int result = recv(clientSocket, &symbol, 1, 0);
-    if (result == 1)
+    printf("сервер запущен, жду клиентов \n");
+    while (true)
     {
-        cout << "полученный символ " << symbol << endl;
-        char answer[100];
-        if ((symbol >= 'A' && symbol <= 'Z') ||
-            (symbol >= 'a' && symbol <= 'z'))
+        sockaddr_in client_addr = {};
+        int client_addr_size = sizeof(client_addr);
+        SOCKET clientSocket = accept(
+            mysocket,
+            (sockaddr*)&client_addr,
+            &client_addr_size
+        );
+        if (clientSocket == INVALID_SOCKET)
         {
-            strcpy_s(answer, "передана буква ");
+            printf("ошибка accept - \n", WSAGetLastError());
+            break;
         }
-        else if (symbol >= '0' && symbol <= '9')
+        printf("подключился клиент - \n", inet_ntoa(client_addr.sin_addr));
+        SOCKET* pClientSocket = new (std::nothrow) SOCKET(clientSocket);
+        if (pClientSocket == nullptr)
         {
-            strcpy_s(answer, "передана цифра");
+            printf("не получилось выделить память для клиента\n");
+            closesocket(clientSocket);
+            continue;
+        }
+        LONG count = InterlockedIncrement(&users);
+        printf("сейчас подключено клиентов - \n", count);
+        HANDLE hThread = CreateThread(NULL,0,ClientProc,pClientSocket,0,NULL);
+        if (hThread == NULL)
+        {
+            printf("не получилось создать поток \n", GetLastError());
+            delete pClientSocket;
+            closesocket(clientSocket);
+            count = InterlockedDecrement(&users);
+            printf("сейчас подключено клиентов - \n", count);
         }
         else
         {
-            strcpy_s(answer, "другой символ ");
+            CloseHandle(hThread);
         }
-        send(clientSocket, answer, (int)strlen(answer), 0);
-        cout << "ответ отправлен клиенту " << endl;
     }
-    else
-    {
-        cout << "не смог принять даныне ";
-    }
-    closesocket(clientSocket);
     closesocket(mysocket);
     WSACleanup();
     return 0;
 }
-DWORD WINAPI ClientProc(LPVOID client_socket)
+DWORD WINAPI ClientProc(LPVOID clientSocket)
 {
-    SOCKET my_sock;
-    my_sock = ((SOCKET*)client_socket)[0];
-    char buff[20 * 1024];
-#define sHELLO "Хеллоу студент!\r\n"
-    // отправляем клиенту приветствие
-    send(my_sock, sHELLO, sizeof(sHELLO), 0);
-    // цикл эхо-ервера: прием строки от клиента и возвращение ее клиенту
-    int bytes_recv;
-    while ((bytes_recv = recv(my_sock, &buff[0], sizeof(buff), 0)) && bytes_recv != SOCKET_ERROR)
-        send(my_sock, &buff[0], bytes_recv, 0);
-    // если мы здесь, то произошел выход из цикла по причине
-    // возращения функцией recv ошибки – соединение с клиентом разорвано
-    users--; // уменьшаем счетчик активных клиентов
-    printf("дисконнектед\n"); PRINTNUSERS
-        // закрываем сокет
-        closesocket(my_sock);
+    SOCKET my_sock = *static_cast<SOCKET*>(clientSocket);
+    delete static_cast<SOCKET*>(clientSocket);
+    char symbol;
+    int bytes_recv = recv(my_sock, &symbol, 1, 0);
+    if (bytes_recv == 1)
+    {
+        printf("получен символ: %c\n", symbol);
+        const char* answer;
+        if ((symbol >= 'A' && symbol <= 'Z') ||
+            (symbol >= 'a' && symbol <= 'z'))
+        {
+            answer = "передана буква";
+        }
+        else if (symbol >= '0' && symbol <= '9')
+        {
+            answer = "передана цифра";
+        }
+        else
+        {
+            answer = "передан другой символ";
+        }
+        int result = send(my_sock, answer, (int)strlen(answer), 0);
+        if (result == SOCKET_ERROR)
+        {
+            printf("ошибка отправки - \n", WSAGetLastError());
+        }
+        else
+        {
+            printf("отправил ответ клиенту \n");
+        }
+    }
+    else if (bytes_recv == 0)
+    {
+        printf("клиент отключился без отправки символа\n");
+    }
+    else
+    {
+        printf("ошибка приема данных - \n", WSAGetLastError());
+    }
+    closesocket(my_sock);
+    LONG count = InterlockedDecrement(&users);
+    printf("клиент отключился, осталось клиентов - \n", count);
     return 0;
-
-
 }
