@@ -39,12 +39,13 @@ int main()
     cout << "\nминимальное число - " << a[min] << endl;
     cout << "максимальное число - " << a[max] << endl;
     swap(a[min], a[max]);
-    file.seekp(0, ios::beg);
-    file.write((char*)a.data(), n * sizeof(double));
+    file.seekp(sizeof(double) * max, ios::beg);
+    file.write((char*)a[max],sizeof(double));
+    file.seekp(sizeof(double) * min, ios::beg);
+    file.write((char*)a[min], sizeof(double));
     file.close();
     cout << "\nитоговые данные - ";
     for (int i = 0; i < n; i++)
         cout << a[i] << " ";
-    cout << endl;
     return 0;
 }

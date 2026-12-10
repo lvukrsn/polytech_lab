@@ -61,7 +61,7 @@ int main()
             printf("ошибка accept - \n", WSAGetLastError());
             break;
         }
-        printf("подключился клиент - \n", inet_ntoa(client_addr.sin_addr));
+        printf("подключился клиент: %s\n", inet_ntoa(client_addr.sin_addr));
         SOCKET* pClientSocket = new (std::nothrow) SOCKET(clientSocket);
         if (pClientSocket == nullptr)
         {
@@ -70,7 +70,7 @@ int main()
             continue;
         }
         LONG count = InterlockedIncrement(&users);
-        printf("сейчас подключено клиентов - \n", count);
+        printf("сейчас подключено клиентов: %ld\n", count);
         HANDLE hThread = CreateThread(NULL,0,ClientProc,pClientSocket,0,NULL);
         if (hThread == NULL)
         {
@@ -89,22 +89,51 @@ int main()
     WSACleanup();
     return 0;
 }
+
 DWORD WINAPI ClientProc(LPVOID clientSocket)
 {
     SOCKET my_sock = *static_cast<SOCKET*>(clientSocket);
     delete static_cast<SOCKET*>(clientSocket);
-    char symbol;
-    int bytes_recv = recv(my_sock, &symbol, 1, 0);
-    if (bytes_recv == 1)
+    char symbol[100];
+
+    while (true)
     {
-        printf("получен символ: %c\n", symbol);
+        int bytes_recv = recv(my_sock, symbol, 100, 0);
+
+        if (strcmp(symbol, "quit") == 0)
+        {
+            printf("завершение работы клиента\n");
+            break;
+        }
+        if (bytes_recv == SOCKET_ERROR)
+        {
+            int error = WSAGetLastError();
+            if (error == WSAECONNRESET)
+            {
+                printf("клиент принудительно закрыл соединение\n");
+            }
+            else
+            {
+                printf("ошибка приема данных: %d\n", error);
+            }
+            break;
+        }
+
+        //printf("получен символ - \n", symbol);
+        cout << "получен символ - " << symbol << "\n" << endl;
         const char* answer;
-        if ((symbol >= 'A' && symbol <= 'Z') ||
-            (symbol >= 'a' && symbol <= 'z'))
+        if (strcmp(symbol, "quit") == 0)
+        {
+            printf("завершение работы клиента\n");
+            break;
+
+        }
+        if ((symbol[0] >= 'A' && symbol[0] <= 'Z') ||
+            (symbol[0] >= 'a' && symbol[0] <= 'z'))
         {
             answer = "передана буква";
         }
-        else if (symbol >= '0' && symbol <= '9')
+        else if (symbol[0] >= '0' && symbol[0] <= '9')
         {
             answer = "передана цифра";
         }
@@ -112,26 +141,24 @@ DWORD WINAPI ClientProc(LPVOID clientSocket)
         {
             answer = "передан другой символ";
         }
+
         int result = send(my_sock, answer, (int)strlen(answer), 0);
+
         if (result == SOCKET_ERROR)
         {
-            printf("ошибка отправки - \n", WSAGetLastError());
+            printf("ошибка отправки: %d\n", WSAGetLastError());
+            break;
         }
         else
         {
-            printf("отправил ответ клиенту \n");
+            printf("отправил ответ клиенту\n");
         }
     }
-    else if (bytes_recv == 0)
-    {
-        printf("клиент отключился без отправки символа\n");
-    }
-    else
-    {
-        printf("ошибка приема данных - \n", WSAGetLastError());
-    }
     closesocket(my_sock);
+
     LONG count = InterlockedDecrement(&users);
-    printf("клиент отключился, осталось клиентов - \n", count);
+
+    printf("клиент отключился, осталось клиентов: %ld\n", count);
+
     return 0;
 }
