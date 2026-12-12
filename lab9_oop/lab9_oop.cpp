@@ -1,53 +1,39 @@
 ﻿#include <iostream>
 #include <iomanip>
 #include <clocale>
-#include "telo.h"
+#include "projectile.h"
 
 using namespace std;
 
 int main()
 {
     setlocale(LC_ALL, "RUS");
-
     double speed;
-
-    cout << "введите начальную скорость тела в м/с: ";
+    cout << "\tвведите начальную скорость снежка (projectile) в м/с: ";
     cin >> speed;
     if (speed <= 0)
     {
-        cout << "скорость должна быть больше нуля"<< endl;
+        cout << "\tскорость должна быть больше нуля"<< endl;
         return 1;
     }
     cout << endl;
-    cout << "таблица характеристик полета тела" << endl;
-    cout << "начальная скорость: " << speed << " м/с" << endl;
-    cout << "ускорение свободного падения: 9.8 м/с**2"<< endl;
+    cout << "\tначальная скорость - " << speed << " м/с" << endl;
     cout << fixed << setprecision(2);
+    cout << setw(10) << "\tугол"
+        << setw(15) << "\tдальность"
+        << setw(18) << "\tвысота" << endl;
 
-    cout << setw(10) << "угол"
-        << setw(20) << "дальность в метраъ"
-        << setw(22) << "Высота в м" << endl;
-
-    cout << "------------------------------------------------"
+    cout << "\t------------------------------------------------"
         << endl;
     for (int angle = 10; angle <= 80; angle += 5)
     {
-        // делаем обьект
-        telo body(speed, angle);
-
-        // считаем дальность и высоту
-        double range = body.CalcRange();
-        double height = body.CalcMaxHeight();
-
-        // результат
+        projectile snzehok(speed, angle);
+        double range = snzehok.CalcRange();
+        double height = snzehok.CalcMaxHeight();
         cout << setw(10) << angle
-            << setw(20) << range
-            << setw(22) << height << endl;
+            << setw(20) << range << " м"
+            << setw(22) << height <<" м" << endl;
     }
-
     cout << endl;
-
-    cout << "Расчеты завершены!" << endl;
-
     return 0;
 }

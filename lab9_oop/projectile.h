@@ -1,5 +1,5 @@
 #pragma once
-class telo
+class projectile
 {
 private:
     double speed;    // начальная скорость
@@ -8,7 +8,7 @@ private:
     double ToRadians() const;
 
 public:
-    telo(double startSpeed, double angleDegrees);
+    projectile(double startSpeed, double angleDegrees);
     double CalcRange() const;
     double CalcMaxHeight() const;
 };

@@ -18,12 +18,12 @@
     <ClCompile Include="lab9_oop.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="telo.cpp">
+    <ClCompile Include="projectile.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="telo.h">
+    <ClInclude Include="projectile.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>
