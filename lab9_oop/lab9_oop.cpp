@@ -1,39 +1,40 @@
-﻿#include <iostream>
+﻿#include "projectile.h"
+#include <iostream>
 #include <iomanip>
 #include <clocale>
-#include "projectile.h"
+#include <cstdlib>
 
-using namespace std;
-
-int main()
-{
+int main() {
     setlocale(LC_ALL, "RUS");
     double speed;
-    cout << "\tвведите начальную скорость снежка (projectile) в м/с: ";
-    cin >> speed;
+    std::cout << "\tвведите начальную скорость снежка (projectile) в м/с: ";
+    std::cin >> speed;
     if (speed <= 0)
     {
-        cout << "\tскорость должна быть больше нуля"<< endl;
+        std::cout << "\tскорость должна быть больше нуля"<< std::endl;
         return 1;
     }
-    cout << endl;
-    cout << "\tначальная скорость - " << speed << " м/с" << endl;
-    cout << fixed << setprecision(2);
-    cout << setw(10) << "\tугол"
-        << setw(15) << "\tдальность"
-        << setw(18) << "\tвысота" << endl;
 
-    cout << "\t------------------------------------------------"
-        << endl;
+    std::cout << "\tначальная скорость - " << speed << " м/с\n" << std::endl;
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << std::setw(10) << "\tугол" <<
+    std::setw(15) << "\tдальность" <<
+    std::setw(18) << "\tвысота" <<
+    //std::setw(20)<<"\tвертикальная скорость\n" << 
+        //std::setw(20)<<"\tвремя полета\n"<< 
+    std::endl;
+
     for (int angle = 10; angle <= 80; angle += 5)
     {
-        projectile snzehok(speed, angle);
-        double range = snzehok.CalcRange();
-        double height = snzehok.CalcMaxHeight();
-        cout << setw(10) << angle
-            << setw(20) << range << " м"
-            << setw(22) << height <<" м" << endl;
+        projectile ball(speed, angle);
+        double range = ball.CalcRange();
+        double height = ball.CalcMaxHeight();
+        std::cout << std::setw(10) << angle
+            << std::setw(20) << range << " м"
+            << std::setw(22) << height << " м"
+           // << std::setw(20) << ball.CalcVerticalStartSpeed() << " м/с"
+            //<<std::setw(20) << ball.CalcFlightTime() << " сек"
+            << std::endl;
     }
-    cout << endl;
     return 0;
 }

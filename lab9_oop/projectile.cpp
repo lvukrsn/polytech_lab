@@ -18,6 +18,23 @@ double projectile::CalcRange() const
 double projectile::CalcMaxHeight() const
 {
     double rad = ToRadians();
-    return speed * speed * sin(rad) * sin(rad)
-        / (2 * gravity);
+    return (speed * speed * sin(rad) * sin(rad) / (2 * gravity));
+}
+
+double projectile::CalcVerticalStartSpeed() const
+{
+    double rad = ToRadians();
+    return (speed * sin(rad));
+}
+
+double projectile::CalcFlightTime() const {
+    double rad = ToRadians();
+    return ((2*speed*sin(rad))/gravity);
+}
+void projectile::SetSpeed(double newSpeed)
+{
+    if (newSpeed > 0)
+    {
+        speed = newSpeed;
+    }
 }
