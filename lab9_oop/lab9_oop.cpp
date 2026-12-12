@@ -36,5 +36,6 @@ int main() {
             //<<std::setw(20) << ball.CalcFlightTime() << " сек"
             << std::endl;
     }
+    //добавил setspeed(); в .h и в .cpp
     return 0;
 }
