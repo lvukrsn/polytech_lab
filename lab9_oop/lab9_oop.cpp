@@ -19,7 +19,7 @@ int main() {
     std::cout << std::fixed << std::setprecision(2);
     std::cout << std::setw(10) << "\tугол" <<
     std::setw(15) << "\tдальность" <<
-    std::setw(18) << "\tвысота" <<
+    std::setw(18) << "\tмакс высота" <<
     //std::setw(20)<<"\tвертикальная скорость\n" << 
         //std::setw(20)<<"\tвремя полета\n"<< 
     std::endl;
