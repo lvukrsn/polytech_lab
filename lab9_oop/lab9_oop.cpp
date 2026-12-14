@@ -5,7 +5,7 @@
 #include <cstdlib>
 
 int main() {
-    setlocale(LC_ALL, "RUS");
+    setlocale(LC_ALL, "Russian");
     double speed;
     std::cout << "\tвведите начальную скорость снежка (projectile) в м/с: ";
     std::cin >> speed;
@@ -14,7 +14,6 @@ int main() {
         std::cout << "\tскорость должна быть больше нуля"<< std::endl;
         return 1;
     }
-
     std::cout << "\tначальная скорость - " << speed << " м/с\n" << std::endl;
     std::cout << std::fixed << std::setprecision(2);
     std::cout << std::setw(10) << "\tугол" <<
