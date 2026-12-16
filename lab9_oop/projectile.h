@@ -14,4 +14,5 @@ public:
     double CalcVerticalStartSpeed() const;
     double CalcFlightTime() const;
     void SetSpeed(double newSpeed);
+    void GetSpeed();
 };

@@ -1,5 +1,6 @@
 #include "projectile.h"
 #include <cmath>
+#include <iostream>
 projectile::projectile(double startSpeed, double angleDegrees)
 {
     speed = startSpeed;
@@ -38,3 +39,7 @@ void projectile::SetSpeed(double newSpeed)
         speed = newSpeed;
     }
 }
+void projectile::GetSpeed() {
+    std::cout<<speed;
+}
+//геттеры сеттеры оператор
